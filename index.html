@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente de Ventas</title>
+  <style>
+    body, body * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .chat-container {
+      width: 100%;
+      max-width: 480px;
+      height: 85vh;
+      max-height: 700px;
+      background: #1e293b;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      border: 1px solid #334155;
+    }
+    .header {
+      padding: 16px 20px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .header h1 { font-size: 1rem; font-weight: 600; }
+    .header span { font-size: 0.75rem; color: #94a3b8; display: block; }
+    .messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+    .msg strong { font-weight: 700; color: #fff; }
+    .msg ul { margin: 6px 0 6px 18px; }
+    .msg li { margin: 2px 0; }
+    .msg.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #334155;
+      color: #f1f5f9;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.system {
+      align-self: center;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      font-style: italic;
+    }
+    .input-area {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+    }
+    input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus { border-color: #3b82f6; }
+    button {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { background: #475569; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">
+      <div class="dot"></div>
+      <div>
+        <h1>Asistente de Ventas</h1>
+        <span>En línea • Respuesta inmediata</span>
+      </div>
+    </div>
+    <div class="messages" id="messages">
+      <div class="msg bot">¡Hola! Pregúntame por precios, stock o envíos y te ayudo a registrar tu pedido.</div>
+    </div>
+    <form class="input-area" id="chatForm">
+      <input type="text" id="userInput" placeholder="Escribe tu consulta..." autocomplete="off" required />
+      <button type="submit" id="sendBtn">Enviar</button>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE = "https://agente-vendedor-service-991334697344.us-central1.run.app";
+    const APP_NAME = "mi_agente_vendedor";
+    const USER_ID = "web_" + Math.random().toString(36).slice(2, 8);
+    const SESSION_ID = "s_" + Date.now();
+
+    const messagesDiv = document.getElementById("messages");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let sessionReady = false;
+
+    function formatMarkdownSafe(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      const lines = escaped.split("\n");
+      let html = "";
+      let inList = false;
+
+      for (const line of lines) {
+        const bulletMatch = line.match(/^\s*[-*]\s+(.*)$/);
+        if (bulletMatch) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += "<li>" + bulletMatch[1].replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>") + "</li>";
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          const formatted = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+          html += formatted + "<br>";
+        }
+      }
+      if (inList) html += "</ul>";
+      return html.replace(/(<br>)+$/g, "");
+    }
+
+    function addMessage(text, type) {
+      const div = document.createElement("div");
+      div.className = "msg " + type;
+      if (type === "bot") {
+        div.innerHTML = formatMarkdownSafe(text);
+      } else {
+        div.textContent = text;
+      }
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      return div;
+    }
+
+    async function fetchWithRetry(url, options, retries = 3) {
+      for (let i = 0; i < retries; i++) {
+        const resp = await fetch(url, options);
+        if (resp.ok) return resp;
+        if ([500, 502, 503, 504].includes(resp.status) && i < retries - 1) {
+          await new Promise(r => setTimeout(r, 2000));
+          continue;
+        }
+        throw new Error(`HTTP ${resp.status}`);
+      }
+    }
+
+    async function initSession() {
+      await fetchWithRetry(`${API_BASE}/apps/${APP_NAME}/users/${USER_ID}/sessions/${SESSION_ID}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      });
+      sessionReady = true;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      userInput.value = "";
+      sendBtn.disabled = true;
+
+      const loading = addMessage("Escribiendo...", "system");
+
+      try {
+        if (!sessionReady) await initSession();
+
+        const resp = await fetchWithRetry(`${API_BASE}/run`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            appName: APP_NAME,
+            userId: USER_ID,
+            sessionId: SESSION_ID,
+            newMessage: { role: "user", parts: [{ text }] }
+          })
+        });
+
+        const events = await resp.json();
+        loading.remove();
+
+        const textos = [];
+        for (const ev of events) {
+          const parts = ev?.content?.parts || [];
+          for (const p of parts) {
+            if (p.text) textos.push(p.text);
+          }
+        }
+
+        if (textos.length > 0) {
+          addMessage(textos.join("\n\n"), "bot");
+        } else {
+          addMessage("Recibí tu mensaje, pero no hubo texto de respuesta.", "system");
+        }
+      } catch (err) {
+        loading.remove();
+        addMessage(`Error de conexión: ${err.message}`, "system");
+      } finally {
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
