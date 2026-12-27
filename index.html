@@ -584,16 +584,26 @@ function escapeHtml(str) {
       return div;
     }
 
-    async function fetchWithRetry(url, options, retries = 3) {
+async function fetchWithRetry(url, options, retries = 3) {
+      let lastErr;
       for (let i = 0; i < retries; i++) {
-        const resp = await fetch(url, options);
-        if (resp.ok) return resp;
-        if ([500, 502, 503, 504].includes(resp.status) && i < retries - 1) {
-          await new Promise(r => setTimeout(r, 2000));
-          continue;
+        try {
+          const resp = await fetch(url, options);
+          if (resp.ok) return resp;
+          if ([429, 500, 502, 503, 504].includes(resp.status) && i < retries - 1) {
+            await new Promise(r => setTimeout(r, 1800 * (i + 1)));
+            continue;
+          }
+          throw new Error(`HTTP ${resp.status}`);
+        } catch (err) {
+          lastErr = err;
+          if (i < retries - 1) {
+            await new Promise(r => setTimeout(r, 1800 * (i + 1)));
+            continue;
+          }
         }
-        throw new Error(`HTTP ${resp.status}`);
       }
+      throw lastErr || new Error("Error de conexión");
     }
 
     async function initSession() {
