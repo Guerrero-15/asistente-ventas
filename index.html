@@ -32,7 +32,7 @@
       border: 1px solid #334155;
     }
     .header {
-      padding: 16px 20px;
+      padding: 14px 16px;
       background: #0f172a;
       border-bottom: 1px solid #334155;
       display: flex;
@@ -44,9 +44,26 @@
       height: 10px;
       border-radius: 50%;
       background: #22c55e;
+      flex-shrink: 0;
     }
     .header h1 { font-size: 1rem; font-weight: 600; }
     .header span { font-size: 0.75rem; color: #94a3b8; display: block; }
+    .track-header-btn {
+      margin-left: auto;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .track-header-btn:hover {
+      background: #334155;
+      border-color: #475569;
+    }
     .messages {
       flex: 1;
       padding: 16px;
@@ -149,11 +166,11 @@
     }
     button:disabled { background: #475569; cursor: not-allowed; }
 
-    /* Modal de Mapa */
+    /* Modales compartidos (Mapa y Rastreador) */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.82);
       display: none;
       justify-content: center;
       align-items: center;
@@ -172,7 +189,7 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
     }
     .modal-header {
@@ -203,6 +220,7 @@
       font-size: 0.88rem;
       outline: none;
     }
+    .map-search-row input:focus { border-color: #3b82f6; }
     .btn-secondary {
       background: #334155;
       padding: 9px 12px;
@@ -257,6 +275,132 @@
     .modal-actions button { flex: 1; }
     .btn-confirm { background: #16a34a; }
     .btn-confirm:hover { background: #15803d; }
+
+    /* Estilos del Rastreador Visual */
+    .track-status-msg {
+      font-size: 0.84rem;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .track-status-msg.error { color: #fca5a5; }
+    .track-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .track-card.visible { display: flex; }
+    .track-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .track-code-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+    .stepper {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .step {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 14px;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 24px;
+      bottom: 0;
+      width: 2px;
+      background: #334155;
+    }
+    .step:last-child::before { display: none; }
+    .step.done::before { background: #22c55e; }
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .step.done .step-dot {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #fff;
+    }
+    .step.active .step-dot {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+    }
+    .step-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-top: 2px;
+    }
+    .step-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .step.done .step-title { color: #e2e8f0; }
+    .step.active .step-title { color: #93c5fd; }
+    .step-desc {
+      font-size: 0.77rem;
+      color: #64748b;
+    }
+    .step.done .step-desc,
+    .step.active .step-desc { color: #94a3b8; }
+    .track-note {
+      display: none;
+      background: rgba(15, 118, 110, 0.2);
+      border: 1px solid #0d9488;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: #ccfbf1;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .track-note.visible { display: block; }
+    .track-note a { color: #5eead4; text-decoration: underline; }
+    .track-updated {
+      font-size: 0.74rem;
+      color: #64748b;
+      text-align: right;
+    }
   </style>
 </head>
 <body>
@@ -267,6 +411,7 @@
         <h1>Asistente de Ventas</h1>
         <span>En línea • Respuesta inmediata</span>
       </div>
+      <button type="button" class="track-header-btn" id="openTrackBtn">📦 Rastrear</button>
     </div>
     <div class="messages" id="messages">
       <div class="msg bot">Hola, ¡qué gusto me da tenerte aquí! Si necesitas orientación o revisar algún pedido, escríbeme cuando gustes.</div>
@@ -312,9 +457,45 @@
     </div>
   </div>
 
+  <!-- Ventana emergente de Rastreo de Pedido -->
+  <div class="modal-overlay" id="trackModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📦 Rastrear mi pedido</h2>
+        <button type="button" class="close-btn" id="closeTrackBtn" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="map-search-row">
+        <input type="text" id="trackCodeInput" placeholder="Ingresa tu código (ej. ENV-7K4M9P)" autocomplete="off" />
+        <button type="button" id="trackSearchBtn">Consultar</button>
+      </div>
+
+      <div class="track-status-msg" id="trackStatusMsg">
+        Ingresa el código de seguimiento que recibiste al confirmar tu pago para ver el estado actual de tu envío.
+      </div>
+
+      <div class="track-card" id="trackCard">
+        <div class="track-meta">
+          <span class="track-code-badge" id="trackBadge"></span>
+          <div id="trackProduct"></div>
+          <div id="trackMetaDetails"></div>
+        </div>
+        <div class="stepper" id="trackStepper"></div>
+        <div class="track-note" id="trackNote"></div>
+        <div class="track-updated" id="trackUpdated"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="closeTrackFooterBtn">Cerrar</button>
+        <button type="button" class="btn-secondary" id="refreshTrackBtn" style="display:none;">🔄 Actualizar estado</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const API_BASE = "https://agente-vendedor-service-991334697344.us-central1.run.app";
+    const TRACKING_API = "https://script.google.com/macros/s/AKfycbyVVMp-hOKIcptRWUNDv1ZzNk16LPRmNV6vlysXsauifqP0h0xfnWpYqhoVq5hpBbMf/exec";
     const APP_NAME = "mi_agente_vendedor";
     const USER_ID = "web_" + Math.random().toString(36).slice(2, 8);
     const SESSION_ID = "s_" + Date.now();
@@ -328,12 +509,16 @@
     let sessionReady = false;
     let isSending = false;
 
-    function formatMarkdownSafe(text) {
-      const escaped = text
+    function escapeHtml(str) {
+      return String(str || "")
         .replace(/&/g, "&")
         .replace(/</g, "<")
-        .replace(/>/g, ">");
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
 
+    function formatMarkdownSafe(text) {
+      const escaped = escapeHtml(text);
       const lines = escaped.split("\n");
       let html = "";
       let inList = false;
@@ -619,6 +804,162 @@
       addressRef.value = "";
       sendChatMessage(mensajeUbicacion);
     });
+
+    // === LÓGICA DEL RASTREADOR VISUAL DE PEDIDOS ===
+    const trackModal = document.getElementById("trackModal");
+    const openTrackBtn = document.getElementById("openTrackBtn");
+    const closeTrackBtn = document.getElementById("closeTrackBtn");
+    const closeTrackFooterBtn = document.getElementById("closeTrackFooterBtn");
+    const trackCodeInput = document.getElementById("trackCodeInput");
+    const trackSearchBtn = document.getElementById("trackSearchBtn");
+    const refreshTrackBtn = document.getElementById("refreshTrackBtn");
+    const trackStatusMsg = document.getElementById("trackStatusMsg");
+    const trackCard = document.getElementById("trackCard");
+    const trackBadge = document.getElementById("trackBadge");
+    const trackProduct = document.getElementById("trackProduct");
+    const trackMetaDetails = document.getElementById("trackMetaDetails");
+    const trackStepper = document.getElementById("trackStepper");
+    const trackNote = document.getElementById("trackNote");
+    const trackUpdated = document.getElementById("trackUpdated");
+
+    const TRACK_STAGES = [
+      { key: "confirmado", title: "Pago confirmado", desc: "Validamos tu pago y estamos preparando tu pedido." },
+      { key: "salio de almacen", title: "Salió de almacén", desc: "Tu paquete ya salió de nuestro almacén." },
+      { key: "en paqueteria / motorizado", title: "En paquetería / motorizado", desc: "Entregado al courier o motorizado asignado." },
+      { key: "en camino", title: "En camino", desc: "Tu pedido va en ruta hacia tu dirección." },
+      { key: "entregado", title: "Entregado", desc: "Pedido entregado con éxito." }
+    ];
+
+    function normalizeStage(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function formatNoteWithLinks(text) {
+      const safe = escapeHtml(text);
+      return safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+
+    function openTrackModal() {
+      trackModal.classList.add("open");
+      setTimeout(() => trackCodeInput.focus(), 100);
+    }
+
+    function closeTrackModal() {
+      trackModal.classList.remove("open");
+    }
+
+    openTrackBtn.addEventListener("click", openTrackModal);
+    closeTrackBtn.addEventListener("click", closeTrackModal);
+    closeTrackFooterBtn.addEventListener("click", closeTrackModal);
+    trackModal.addEventListener("click", (e) => {
+      if (e.target === trackModal) closeTrackModal();
+    });
+
+    function renderTrackingResult(pedido, fechaActual) {
+      const estadoNorm = normalizeStage(pedido.estado);
+      let currentIdx = TRACK_STAGES.findIndex(s => s.key === estadoNorm);
+      if (currentIdx === -1 && estadoNorm === "pendiente") currentIdx = -1;
+
+      trackBadge.textContent = pedido.codigo_rastreo;
+      trackProduct.innerHTML = `<strong>${escapeHtml(pedido.producto)}</strong>`;
+      const clienteParte = pedido.primer_nombre ? `Cliente: ${escapeHtml(pedido.primer_nombre)} • ` : "";
+      trackMetaDetails.textContent = `${clienteParte}Orden #${pedido.orden} • Registrado: ${pedido.fecha_hora}`;
+
+      trackStepper.innerHTML = "";
+      TRACK_STAGES.forEach((stage, idx) => {
+        const stepDiv = document.createElement("div");
+        let stateClass = "";
+        let icon = idx + 1;
+        if (currentIdx >= 0) {
+          if (idx < currentIdx || (idx === currentIdx && currentIdx === TRACK_STAGES.length - 1)) {
+            stateClass = "done";
+            icon = "✓";
+          } else if (idx === currentIdx) {
+            stateClass = "active";
+            icon = "●";
+          }
+        }
+        stepDiv.className = "step " + stateClass;
+        stepDiv.innerHTML = `
+          <div class="step-dot">${icon}</div>
+          <div class="step-info">
+            <div class="step-title">${stage.title}</div>
+            <div class="step-desc">${stage.desc}</div>
+          </div>
+        `;
+        trackStepper.appendChild(stepDiv);
+      });
+
+      if (pedido.nota_envio) {
+        trackNote.innerHTML = `<strong>Nota de envío:</strong> ${formatNoteWithLinks(pedido.nota_envio)}`;
+        trackNote.classList.add("visible");
+      } else {
+        trackNote.classList.remove("visible");
+      }
+
+      trackUpdated.textContent = fechaActual ? `Consultado el ${fechaActual}` : "";
+      trackCard.classList.add("visible");
+      refreshTrackBtn.style.display = "inline-block";
+    }
+
+    async function fetchTrackingStatus() {
+      const code = trackCodeInput.value.trim().toUpperCase().replace(/^#/, "");
+      if (code.length < 6) {
+        trackStatusMsg.className = "track-status-msg error";
+        trackStatusMsg.textContent = "Ingresa un código de seguimiento válido (por ejemplo, ENV-7K4M9P).";
+        trackCard.classList.remove("visible");
+        refreshTrackBtn.style.display = "none";
+        return;
+      }
+
+      trackSearchBtn.disabled = true;
+      refreshTrackBtn.disabled = true;
+      trackStatusMsg.className = "track-status-msg";
+      trackStatusMsg.textContent = "Consultando el estado de tu envío...";
+
+      try {
+        const resp = await fetch(`${TRACKING_API}?rastreo=${encodeURIComponent(code)}`);
+        const data = await resp.json();
+
+        if (data && data.encontrado && data.pedido) {
+          trackStatusMsg.textContent = `Estado actual: ${data.pedido.estado}`;
+          renderTrackingResult(data.pedido, data.fecha_actual_peru);
+        } else {
+          trackCard.classList.remove("visible");
+          refreshTrackBtn.style.display = "none";
+          trackStatusMsg.className = "track-status-msg error";
+          trackStatusMsg.textContent = "No encontramos un envío activo con ese código. Verifica que esté bien escrito (el código se activa cuando tu pago queda confirmado).";
+        }
+      } catch (err) {
+        trackStatusMsg.className = "track-status-msg error";
+        trackStatusMsg.textContent = "No se pudo consultar en este momento. Intenta nuevamente en unos segundos.";
+      } finally {
+        trackSearchBtn.disabled = false;
+        refreshTrackBtn.disabled = false;
+      }
+    }
+
+    trackSearchBtn.addEventListener("click", fetchTrackingStatus);
+    refreshTrackBtn.addEventListener("click", fetchTrackingStatus);
+    trackCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        fetchTrackingStatus();
+      }
+    });
+
+    // Apertura directa si el cliente entra con ?rastreo=ENV-XXXXXX
+    const urlParams = new URLSearchParams(window.location.search);
+    const autoTrackCode = urlParams.get("rastreo");
+    if (autoTrackCode) {
+      trackCodeInput.value = autoTrackCode.trim().toUpperCase();
+      openTrackModal();
+      fetchTrackingStatus();
+    }
   </script>
 </body>
 </html>
