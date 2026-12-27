@@ -161,6 +161,30 @@
       text-decoration: none;
     }
     .inline-wa-btn:hover { background: #15803d; }
+    .confirmed-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .confirmed-actions .inline-wa-btn { margin-top: 0; }
+    .inline-receipt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+      background: rgba(14, 165, 233, 0.2);
+      color: #bae6fd;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inline-receipt-btn:hover {
+      background: #0284c7;
+      color: #fff;
+    }
     .input-area {
       display: flex;
       gap: 8px;
@@ -533,13 +557,15 @@
 
     function shouldOfferMapButton(botText) {
       const asksLocation = /ubicaci[oó]n.*mapa|bot[oó]n del mapa|direcci[oó]n.*entrega|marcar.*ubicaci[oó]n/i.test(botText);
-      const isPaymentOrDone = /#ORD-|961833805|19107535836054|adjuntar comprobante|pedido confirmado/i.test(botText);
+      const isPaymentOrDone = /#ORD-|961833805|19107535836054|adjuntar comprobante|pedido.*confirmad[ao]/i.test(botText);
       return asksLocation && !isPaymentOrDone;
     }
 
     function shouldOfferVoucherButton(botText) {
       const asksVoucher = /961833805|19107535836054|adjunt.*comprobante|sub(ir|e).*comprobante|captura.*pago|voucher/i.test(botText);
-      const isConfirmed = /#ORD-/i.test(botText) && /pedido confirmado|qued[oó] registrad[ao]|registrad[ao] con [eé]xito/i.test(botText) && !/disculp|alerta|incidencia|no se registr/i.test(botText);
+      const isConfirmed = /#ORD-/i.test(botText)
+        && /pedido.*confirmad[ao]|qued[oó] registrad[ao]|registrad[ao] con [eé]xito|confirmad[ao] exitosamente/i.test(botText)
+        && !/disculp|alerta|incidencia|no se registr/i.test(botText);
       return asksVoucher && !isConfirmed;
     }
 
@@ -547,6 +573,79 @@
       if (isSending) return;
       voucherFileInput.value = "";
       voucherFileInput.click();
+    }
+
+    function downloadReceiptPng(orden, botText) {
+      const canvas = document.createElement("canvas");
+      const w = 720, pad = 44, maxLineW = w - pad * 2;
+      const ctx = canvas.getContext("2d");
+      ctx.font = "22px system-ui, -apple-system, sans-serif";
+      const limpio = botText.replace(/\*\*/g, "").replace(/\r/g, "");
+      const wrapped = [];
+
+      for (const rawLine of limpio.split("\n")) {
+        const t = rawLine.trim();
+        if (!t) { wrapped.push(""); continue; }
+        let cur = "";
+        for (const word of t.split(/\s+/)) {
+          const test = cur ? cur + " " + word : word;
+          if (ctx.measureText(test).width > maxLineW) {
+            if (cur) wrapped.push(cur);
+            cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) wrapped.push(cur);
+      }
+
+      const h = Math.max(460, 265 + wrapped.length * 32 + 100);
+      canvas.width = w;
+      canvas.height = h;
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "700 20px system-ui, -apple-system, sans-serif";
+      ctx.fillText("CONSTANCIA DE PEDIDO REGISTRADO", pad, 76);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 40px system-ui, -apple-system, sans-serif";
+      ctx.fillText("#" + orden, pad, 132);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "18px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Emitido: " + new Date().toLocaleString("es-PE"), pad, 168);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad, 192);
+      ctx.lineTo(w - pad, 192);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "22px system-ui, -apple-system, sans-serif";
+      let y = 234;
+      for (const line of wrapped) {
+        if (line) ctx.fillText(line, pad, y);
+        y += 32;
+      }
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "17px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Guarda este número de orden. Cuando validemos tu abono recibirás tu código", pad, h - 72);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("ENV-XXXXXX para rastrear en: guerrero-15.github.io/asistente-ventas", pad, h - 46);
+
+      const a = document.createElement("a");
+      a.download = `Constancia_${orden}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
     }
 
     function addMessage(text, type, previewDataUrl = null) {
@@ -580,20 +679,30 @@
 
         const orderMatch = text.match(/#?(ORD-\d{4}-\d{4,6})/i);
         const isConfirmed = orderMatch
-          && /pedido confirmado|qued[oó] registrad[ao]|registrad[ao] con [eé]xito/i.test(text)
+          && /pedido.*confirmad[ao]|qued[oó] registrad[ao]|registrad[ao] con [eé]xito|confirmad[ao] exitosamente/i.test(text)
           && !/disculp|alerta|incidencia|no se registr/i.test(text);
         if (isConfirmed) {
           const orden = orderMatch[1].toUpperCase();
+          const actionsWrap = document.createElement("div");
+          actionsWrap.className = "confirmed-actions";
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "inline-receipt-btn";
+          dlBtn.textContent = "📄 Descargar constancia";
+          dlBtn.addEventListener("click", () => downloadReceiptPng(orden, text));
+
           const waText = `Hola, acabo de registrar mi pedido #${orden} con mi comprobante en la web y tengo una consulta.`;
-          const waWrap = document.createElement("div");
           const waLink = document.createElement("a");
           waLink.className = "inline-wa-btn";
           waLink.href = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(waText)}`;
           waLink.target = "_blank";
           waLink.rel = "noopener noreferrer";
           waLink.textContent = "📲 Escribir por WhatsApp";
-          waWrap.appendChild(waLink);
-          div.appendChild(waWrap);
+
+          actionsWrap.appendChild(dlBtn);
+          actionsWrap.appendChild(waLink);
+          div.appendChild(actionsWrap);
         }
       } else {
         div.textContent = text;
