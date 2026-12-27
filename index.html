@@ -103,6 +103,14 @@
       font-size: 0.8rem;
       font-style: italic;
     }
+    .voucher-thumb {
+      display: block;
+      max-width: 210px;
+      max-height: 260px;
+      border-radius: 8px;
+      margin-top: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
     .inline-map-btn {
       display: inline-flex;
       align-items: center;
@@ -119,6 +127,24 @@
     }
     .inline-map-btn:hover {
       background: #2563eb;
+      color: #fff;
+    }
+    .inline-voucher-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #10b981;
+      background: rgba(16, 185, 129, 0.18);
+      color: #a7f3d0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inline-voucher-btn:hover {
+      background: #059669;
       color: #fff;
     }
     .inline-wa-btn {
@@ -141,8 +167,20 @@
       padding: 12px;
       background: #0f172a;
       border-top: 1px solid #334155;
+      align-items: center;
     }
-    .input-area input {
+    .attach-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .attach-btn:hover { background: #334155; }
+    .input-area input[type="text"] {
       flex: 1;
       min-width: 0;
       padding: 11px 14px;
@@ -153,7 +191,7 @@
       font-size: 0.92rem;
       outline: none;
     }
-    .input-area input:focus { border-color: #3b82f6; }
+    .input-area input[type="text"]:focus { border-color: #3b82f6; }
     button {
       padding: 11px 16px;
       border-radius: 10px;
@@ -242,20 +280,9 @@
       border: 1px solid #334155;
       z-index: 1;
     }
-    .map-hint {
-      font-size: 0.78rem;
-      color: #94a3b8;
-    }
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .field-group label {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
+    .map-hint { font-size: 0.78rem; color: #94a3b8; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
     .field-group input {
       width: 100%;
       padding: 9px 12px;
@@ -267,21 +294,13 @@
       outline: none;
     }
     .field-group input:focus { border-color: #3b82f6; }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
     .modal-actions button { flex: 1; }
     .btn-confirm { background: #16a34a; }
     .btn-confirm:hover { background: #15803d; }
 
     /* Estilos del Rastreador Visual */
-    .track-status-msg {
-      font-size: 0.84rem;
-      color: #94a3b8;
-      line-height: 1.4;
-    }
+    .track-status-msg { font-size: 0.84rem; color: #94a3b8; line-height: 1.4; }
     .track-status-msg.error { color: #fca5a5; }
     .track-card {
       background: #0f172a;
@@ -315,17 +334,8 @@
       letter-spacing: 0.4px;
       margin-bottom: 2px;
     }
-    .stepper {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-    .step {
-      display: flex;
-      gap: 12px;
-      position: relative;
-      padding-bottom: 14px;
-    }
+    .stepper { display: flex; flex-direction: column; gap: 0; }
+    .step { display: flex; gap: 12px; position: relative; padding-bottom: 14px; }
     .step:last-child { padding-bottom: 0; }
     .step::before {
       content: "";
@@ -353,36 +363,19 @@
       flex-shrink: 0;
       z-index: 1;
     }
-    .step.done .step-dot {
-      background: #16a34a;
-      border-color: #22c55e;
-      color: #fff;
-    }
+    .step.done .step-dot { background: #16a34a; border-color: #22c55e; color: #fff; }
     .step.active .step-dot {
       background: #2563eb;
       border-color: #60a5fa;
       color: #fff;
       box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
     }
-    .step-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding-top: 2px;
-    }
-    .step-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #64748b;
-    }
+    .step-info { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+    .step-title { font-size: 0.88rem; font-weight: 600; color: #64748b; }
     .step.done .step-title { color: #e2e8f0; }
     .step.active .step-title { color: #93c5fd; }
-    .step-desc {
-      font-size: 0.77rem;
-      color: #64748b;
-    }
-    .step.done .step-desc,
-    .step.active .step-desc { color: #94a3b8; }
+    .step-desc { font-size: 0.77rem; color: #64748b; }
+    .step.done .step-desc, .step.active .step-desc { color: #94a3b8; }
     .track-note {
       display: none;
       background: rgba(15, 118, 110, 0.2);
@@ -396,11 +389,7 @@
     }
     .track-note.visible { display: block; }
     .track-note a { color: #5eead4; text-decoration: underline; }
-    .track-updated {
-      font-size: 0.74rem;
-      color: #64748b;
-      text-align: right;
-    }
+    .track-updated { font-size: 0.74rem; color: #64748b; text-align: right; }
   </style>
 </head>
 <body>
@@ -417,6 +406,8 @@
       <div class="msg bot">Hola, ¡qué gusto me da tenerte aquí! Si necesitas orientación o revisar algún pedido, escríbeme cuando gustes.</div>
     </div>
     <form class="input-area" id="chatForm">
+      <input type="file" id="voucherFileInput" accept="image/*" style="display:none;" />
+      <button type="button" class="attach-btn" id="attachVoucherBtn" title="Adjuntar comprobante de pago">📎</button>
       <input type="text" id="userInput" placeholder="Escribe tu mensaje..." autocomplete="off" required />
       <button type="submit" id="sendBtn">Enviar</button>
     </form>
@@ -505,17 +496,19 @@
     const chatForm = document.getElementById("chatForm");
     const userInput = document.getElementById("userInput");
     const sendBtn = document.getElementById("sendBtn");
+    const attachVoucherBtn = document.getElementById("attachVoucherBtn");
+    const voucherFileInput = document.getElementById("voucherFileInput");
 
     let sessionReady = false;
     let isSending = false;
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&" + "amp;")
-    .replace(/</g, "&" + "lt;")
-    .replace(/>/g, "&" + "gt;")
-    .replace(/"/g, "&" + "quot;");
-}
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&" + "amp;")
+        .replace(/</g, "&" + "lt;")
+        .replace(/>/g, "&" + "gt;")
+        .replace(/"/g, "&" + "quot;");
+    }
 
     function formatMarkdownSafe(text) {
       const escaped = escapeHtml(text);
@@ -539,14 +532,27 @@ function escapeHtml(str) {
     }
 
     function shouldOfferMapButton(botText) {
-      const asksLocation = /direcci[oó]n|ubicaci[oó]n|distrito|d[oó]nde.*(envi|entreg)/i.test(botText);
-      const isOrderConfirmed = /#ORD-|registrado con [eé]xito/i.test(botText);
-      return asksLocation && !isOrderConfirmed;
+      const asksLocation = /ubicaci[oó]n.*mapa|bot[oó]n del mapa|direcci[oó]n.*entrega|marcar.*ubicaci[oó]n/i.test(botText);
+      const isPaymentOrDone = /#ORD-|961833805|19107535836054|adjuntar comprobante|pedido confirmado/i.test(botText);
+      return asksLocation && !isPaymentOrDone;
     }
 
-    function addMessage(text, type) {
+    function shouldOfferVoucherButton(botText) {
+      const asksVoucher = /961833805|19107535836054|adjunt.*comprobante|sub(ir|e).*comprobante|captura.*pago|voucher/i.test(botText);
+      const isConfirmed = /#ORD-/i.test(botText) && /pedido confirmado|qued[oó] registrad[ao]|registrad[ao] con [eé]xito/i.test(botText) && !/disculp|alerta|incidencia|no se registr/i.test(botText);
+      return asksVoucher && !isConfirmed;
+    }
+
+    function triggerVoucherPicker() {
+      if (isSending) return;
+      voucherFileInput.value = "";
+      voucherFileInput.click();
+    }
+
+    function addMessage(text, type, previewDataUrl = null) {
       const div = document.createElement("div");
       div.className = "msg " + type;
+
       if (type === "bot") {
         div.innerHTML = formatMarkdownSafe(text);
 
@@ -561,30 +567,51 @@ function escapeHtml(str) {
           div.appendChild(btnWrap);
         }
 
+        if (shouldOfferVoucherButton(text)) {
+          const vWrap = document.createElement("div");
+          const vBtn = document.createElement("button");
+          vBtn.type = "button";
+          vBtn.className = "inline-voucher-btn";
+          vBtn.textContent = "📎 Adjuntar comprobante de pago";
+          vBtn.addEventListener("click", triggerVoucherPicker);
+          vWrap.appendChild(vBtn);
+          div.appendChild(vWrap);
+        }
+
         const orderMatch = text.match(/#?(ORD-\d{4}-\d{4,6})/i);
-        const isConfirmed = orderMatch && /registrado|resumen de tu compra/i.test(text);
+        const isConfirmed = orderMatch
+          && /pedido confirmado|qued[oó] registrad[ao]|registrad[ao] con [eé]xito/i.test(text)
+          && !/disculp|alerta|incidencia|no se registr/i.test(text);
         if (isConfirmed) {
           const orden = orderMatch[1].toUpperCase();
-          const waText = `Hola, acabo de registrar mi pedido #${orden} y envío mi comprobante de pago.`;
+          const waText = `Hola, acabo de registrar mi pedido #${orden} con mi comprobante en la web y tengo una consulta.`;
           const waWrap = document.createElement("div");
           const waLink = document.createElement("a");
           waLink.className = "inline-wa-btn";
           waLink.href = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(waText)}`;
           waLink.target = "_blank";
           waLink.rel = "noopener noreferrer";
-          waLink.textContent = "📲 Enviar comprobante por WhatsApp";
+          waLink.textContent = "📲 Escribir por WhatsApp";
           waWrap.appendChild(waLink);
           div.appendChild(waWrap);
         }
       } else {
         div.textContent = text;
+        if (previewDataUrl) {
+          const img = document.createElement("img");
+          img.className = "voucher-thumb";
+          img.src = previewDataUrl;
+          img.alt = "Comprobante adjunto";
+          div.appendChild(img);
+        }
       }
+
       messagesDiv.appendChild(div);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
       return div;
     }
 
-async function fetchWithRetry(url, options, retries = 3) {
+    async function fetchWithRetry(url, options, retries = 3) {
       let lastErr;
       for (let i = 0; i < retries; i++) {
         try {
@@ -615,17 +642,56 @@ async function fetchWithRetry(url, options, retries = 3) {
       sessionReady = true;
     }
 
-    async function sendChatMessage(text) {
-      if (!text || isSending) return;
+    function compressImageToJpeg(file, maxDim = 960, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer la imagen"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Archivo de imagen inválido"));
+          img.onload = () => {
+            const ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * ratio);
+            canvas.height = Math.round(img.height * ratio);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const base64 = dataUrl.split(",")[1];
+            resolve({ dataUrl, base64, mimeType: "image/jpeg" });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sendChatMessage(text, imagePayload = null) {
+      if ((!text && !imagePayload) || isSending) return;
       isSending = true;
-      addMessage(text, "user");
+      const displayText = text || "Adjunto mi comprobante de pago.";
+      addMessage(displayText, "user", imagePayload ? imagePayload.dataUrl : null);
       userInput.value = "";
       sendBtn.disabled = true;
+      attachVoucherBtn.disabled = true;
 
-      const loading = addMessage("Escribiendo...", "system");
+      const loading = addMessage(
+        imagePayload ? "Validando tu comprobante de pago..." : "Escribiendo...",
+        "system"
+      );
 
       try {
         if (!sessionReady) await initSession();
+
+        const partsToSend = [{ text: displayText }];
+        if (imagePayload) {
+          partsToSend.push({
+            inlineData: {
+              mimeType: imagePayload.mimeType,
+              data: imagePayload.base64
+            }
+          });
+        }
 
         let textos = [];
         for (let attempt = 0; attempt < 3; attempt++) {
@@ -636,7 +702,7 @@ async function fetchWithRetry(url, options, retries = 3) {
               appName: APP_NAME,
               userId: USER_ID,
               sessionId: SESSION_ID,
-              newMessage: { role: "user", parts: [{ text }] }
+              newMessage: { role: "user", parts: partsToSend }
             })
           });
 
@@ -644,9 +710,12 @@ async function fetchWithRetry(url, options, retries = 3) {
           textos = [];
           for (const ev of events) {
             const parts = ev?.content?.parts || [];
-            for (const p of parts) {
-              if (p.text && p.text.trim()) textos.push(p.text.trim());
-            }
+            const evText = parts
+              .filter(p => typeof p.text === "string" && p.text.length > 0)
+              .map(p => p.text)
+              .join("")
+              .trim();
+            if (evText) textos.push(evText);
           }
           if (textos.length > 0) break;
           await new Promise(r => setTimeout(r, 1200));
@@ -661,10 +730,11 @@ async function fetchWithRetry(url, options, retries = 3) {
         }
       } catch (err) {
         loading.remove();
-        addMessage("Parece que hubo un problema de conexión. Por favor, intenta enviar tu mensaje de nuevo.", "system");
+        addMessage("Parece que hubo un problema de conexión. Por favor, intenta enviarlo de nuevo.", "system");
       } finally {
         isSending = false;
         sendBtn.disabled = false;
+        attachVoucherBtn.disabled = false;
         userInput.focus();
       }
     }
@@ -672,6 +742,24 @@ async function fetchWithRetry(url, options, retries = 3) {
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
       sendChatMessage(userInput.value.trim());
+    });
+
+    attachVoucherBtn.addEventListener("click", triggerVoucherPicker);
+
+    voucherFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        addMessage("Por favor selecciona una imagen (JPG o PNG) de tu comprobante de pago.", "system");
+        return;
+      }
+      try {
+        const compressed = await compressImageToJpeg(file);
+        const nota = userInput.value.trim() || "Adjunto mi comprobante de pago.";
+        await sendChatMessage(nota, compressed);
+      } catch (err) {
+        addMessage("No se pudo procesar esa imagen. Intenta subir una captura de pantalla normal.", "system");
+      }
     });
 
     // === LÓGICA DEL SELECTOR DE MAPA ===
@@ -752,9 +840,7 @@ async function fetchWithRetry(url, options, retries = 3) {
       setTimeout(() => map.invalidateSize(), 200);
     }
 
-    function closeMapModal() {
-      mapModal.classList.remove("open");
-    }
+    function closeMapModal() { mapModal.classList.remove("open"); }
 
     closeMapBtn.addEventListener("click", closeMapModal);
     cancelMapBtn.addEventListener("click", closeMapModal);
@@ -792,10 +878,7 @@ async function fetchWithRetry(url, options, retries = 3) {
 
     mapSearchBtn.addEventListener("click", searchAddressOnMap);
     mapSearchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        searchAddressOnMap();
-      }
+      if (e.key === "Enter") { e.preventDefault(); searchAddressOnMap(); }
     });
 
     confirmMapBtn.addEventListener("click", () => {
@@ -841,11 +924,7 @@ async function fetchWithRetry(url, options, retries = 3) {
     ];
 
     function normalizeStage(str) {
-      return String(str || "")
-        .trim()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+      return String(str || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
     function formatNoteWithLinks(text) {
@@ -858,16 +937,12 @@ async function fetchWithRetry(url, options, retries = 3) {
       setTimeout(() => trackCodeInput.focus(), 100);
     }
 
-    function closeTrackModal() {
-      trackModal.classList.remove("open");
-    }
+    function closeTrackModal() { trackModal.classList.remove("open"); }
 
     openTrackBtn.addEventListener("click", openTrackModal);
     closeTrackBtn.addEventListener("click", closeTrackModal);
     closeTrackFooterBtn.addEventListener("click", closeTrackModal);
-    trackModal.addEventListener("click", (e) => {
-      if (e.target === trackModal) closeTrackModal();
-    });
+    trackModal.addEventListener("click", (e) => { if (e.target === trackModal) closeTrackModal(); });
 
     function renderTrackingResult(pedido, fechaActual) {
       const estadoNorm = normalizeStage(pedido.estado);
@@ -956,13 +1031,9 @@ async function fetchWithRetry(url, options, retries = 3) {
     trackSearchBtn.addEventListener("click", fetchTrackingStatus);
     refreshTrackBtn.addEventListener("click", fetchTrackingStatus);
     trackCodeInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        fetchTrackingStatus();
-      }
+      if (e.key === "Enter") { e.preventDefault(); fetchTrackingStatus(); }
     });
 
-    // Apertura directa si el cliente entra con ?rastreo=ENV-XXXXXX
     const urlParams = new URLSearchParams(window.location.search);
     const autoTrackCode = urlParams.get("rastreo");
     if (autoTrackCode) {
