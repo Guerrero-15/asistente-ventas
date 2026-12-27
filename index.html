@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asistente de Ventas</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    body, body * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, h3, p, form { margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
@@ -62,7 +64,7 @@
       word-wrap: break-word;
     }
     .msg strong { font-weight: 700; color: #fff; }
-    .msg ul { margin: 6px 0 6px 18px; }
+    .msg ul { margin: 6px 0 6px 18px; padding: 0; }
     .msg li { margin: 2px 0; }
     .msg.user {
       align-self: flex-end;
@@ -91,8 +93,9 @@
       background: #0f172a;
       border-top: 1px solid #334155;
     }
-    input {
+    .input-area input {
       flex: 1;
+      min-width: 0;
       padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid #334155;
@@ -101,17 +104,137 @@
       font-size: 0.92rem;
       outline: none;
     }
-    input:focus { border-color: #3b82f6; }
+    .input-area input:focus { border-color: #3b82f6; }
     button {
-      padding: 11px 18px;
+      padding: 11px 16px;
       border-radius: 10px;
       border: none;
       background: #2563eb;
       color: #fff;
       font-weight: 600;
       cursor: pointer;
+      font-size: 0.92rem;
     }
     button:disabled { background: #475569; cursor: not-allowed; }
+    .map-trigger-btn {
+      padding: 11px 13px;
+      background: #334155;
+      border: 1px solid #475569;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-trigger-btn:hover { background: #475569; }
+
+    /* Modal de Mapa */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { font-size: 1rem; font-weight: 600; }
+    .close-btn {
+      background: transparent;
+      color: #94a3b8;
+      padding: 4px 10px;
+      font-size: 1.2rem;
+    }
+    .close-btn:hover { color: #fff; }
+    .map-search-row {
+      display: flex;
+      gap: 6px;
+    }
+    .map-search-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .btn-secondary {
+      background: #334155;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { background: #475569; }
+    .btn-gps {
+      background: #0f766e;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+    .btn-gps:hover { background: #0d9488; }
+    #map {
+      width: 100%;
+      height: 250px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      z-index: 1;
+    }
+    .map-hint {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-group label {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .field-group input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .field-group input:focus { border-color: #3b82f6; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .modal-actions button { flex: 1; }
+    .btn-confirm { background: #16a34a; }
+    .btn-confirm:hover { background: #15803d; }
   </style>
 </head>
 <body>
@@ -124,14 +247,51 @@
       </div>
     </div>
     <div class="messages" id="messages">
-      <div class="msg bot">¡Hola! Pregúntame por precios, stock o envíos y te ayudo a registrar tu pedido.</div>
+      <div class="msg bot">¡Hola! Pregúntame por precios, stock o envíos y te ayudo a registrar tu pedido. Si deseas dar tu ubicación exacta, también puedes usar el botón 📍 abajo.</div>
     </div>
     <form class="input-area" id="chatForm">
+      <button type="button" class="map-trigger-btn" id="openMapBtn" title="Elegir ubicación en el mapa">📍</button>
       <input type="text" id="userInput" placeholder="Escribe tu consulta..." autocomplete="off" required />
       <button type="submit" id="sendBtn">Enviar</button>
     </form>
   </div>
 
+  <!-- Ventana emergente del Mapa -->
+  <div class="modal-overlay" id="mapModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📍 Selecciona tu ubicación exacta</h2>
+        <button type="button" class="close-btn" id="closeMapBtn" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="map-search-row">
+        <input type="text" id="mapSearchInput" placeholder="Buscar calle o distrito (ej. Villa El Salvador)" />
+        <button type="button" class="btn-secondary" id="mapSearchBtn">Buscar</button>
+      </div>
+
+      <button type="button" class="btn-gps" id="gpsBtn">🎯 Usar mi ubicación actual (GPS)</button>
+
+      <div id="map"></div>
+      <div class="map-hint" id="mapStatus">Toca el mapa o arrastra el pin azul hasta tu dirección.</div>
+
+      <div class="field-group">
+        <label for="detectedAddress">Dirección detectada (puedes corregirla):</label>
+        <input type="text" id="detectedAddress" placeholder="Mueve el pin en el mapa..." />
+      </div>
+
+      <div class="field-group">
+        <label for="addressRef">N° de puerta / Mz-Lt / Referencia:</label>
+        <input type="text" id="addressRef" placeholder="Ej. Mz. B Lt. 14, portón negro frente al parque" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelMapBtn">Cancelar</button>
+        <button type="button" class="btn-confirm" id="confirmMapBtn">Confirmar ubicación</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const API_BASE = "https://agente-vendedor-service-991334697344.us-central1.run.app";
     const APP_NAME = "mi_agente_vendedor";
@@ -144,12 +304,13 @@
     const sendBtn = document.getElementById("sendBtn");
 
     let sessionReady = false;
+    let isSending = false;
 
     function formatMarkdownSafe(text) {
       const escaped = text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">");
 
       const lines = escaped.split("\n");
       let html = "";
@@ -204,11 +365,9 @@
       sessionReady = true;
     }
 
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = userInput.value.trim();
-      if (!text) return;
-
+    async function sendChatMessage(text) {
+      if (!text || isSending) return;
+      isSending = true;
       addMessage(text, "user");
       userInput.value = "";
       sendBtn.disabled = true;
@@ -249,9 +408,157 @@
         loading.remove();
         addMessage(`Error de conexión: ${err.message}`, "system");
       } finally {
+        isSending = false;
         sendBtn.disabled = false;
         userInput.focus();
       }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendChatMessage(userInput.value.trim());
+    });
+
+    // === LÓGICA DEL SELECTOR DE MAPA ===
+    const mapModal = document.getElementById("mapModal");
+    const openMapBtn = document.getElementById("openMapBtn");
+    const closeMapBtn = document.getElementById("closeMapBtn");
+    const cancelMapBtn = document.getElementById("cancelMapBtn");
+    const confirmMapBtn = document.getElementById("confirmMapBtn");
+    const gpsBtn = document.getElementById("gpsBtn");
+    const mapSearchInput = document.getElementById("mapSearchInput");
+    const mapSearchBtn = document.getElementById("mapSearchBtn");
+    const mapStatus = document.getElementById("mapStatus");
+    const detectedAddress = document.getElementById("detectedAddress");
+    const addressRef = document.getElementById("addressRef");
+
+    let map = null;
+    let marker = null;
+    let selectedLat = -12.0464; // Lima centro por defecto
+    let selectedLng = -77.0428;
+
+    function buildCleanAddress(data) {
+      const a = data.address || {};
+      const calle = [a.road || a.pedestrian || a.residential || "", a.house_number || ""].filter(Boolean).join(" ");
+      const zona = a.neighbourhood || a.suburb || "";
+      const distrito = a.city_district || a.town || a.village || a.city || "";
+      const provincia = a.state || "";
+
+      const partes = [calle, zona, distrito, provincia].filter(Boolean);
+      const unicas = [...new Set(partes)];
+      return unicas.length > 0 ? unicas.join(", ") : (data.display_name || `${selectedLat.toFixed(5)}, ${selectedLng.toFixed(5)}`);
+    }
+
+    async function reverseGeocode(lat, lng) {
+      selectedLat = lat;
+      selectedLng = lng;
+      mapStatus.textContent = "Obteniendo dirección exacta...";
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=es`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        detectedAddress.value = buildCleanAddress(data);
+        mapStatus.textContent = `Pin fijado (${lat.toFixed(5)}, ${lng.toFixed(5)}). Puedes ajustar el texto abajo si falta algo.`;
+      } catch (err) {
+        detectedAddress.value = `Ubicación (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+        mapStatus.textContent = "No se pudo leer el nombre de la calle; escríbelo manualmente abajo.";
+      }
+    }
+
+    function setMapPoint(lat, lng, zoom = 16) {
+      map.setView([lat, lng], zoom);
+      marker.setLatLng([lat, lng]);
+      reverseGeocode(lat, lng);
+    }
+
+    function initMapIfNeeded() {
+      if (map) return;
+      map = L.map("map").setView([selectedLat, selectedLng], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "© OpenStreetMap"
+      }).addTo(map);
+
+      marker = L.marker([selectedLat, selectedLng], { draggable: true }).addTo(map);
+
+      marker.on("dragend", () => {
+        const pos = marker.getLatLng();
+        reverseGeocode(pos.lat, pos.lng);
+      });
+
+      map.on("click", (e) => {
+        marker.setLatLng(e.latlng);
+        reverseGeocode(e.latlng.lat, e.latlng.lng);
+      });
+    }
+
+    openMapBtn.addEventListener("click", () => {
+      mapModal.classList.add("open");
+      initMapIfNeeded();
+      setTimeout(() => map.invalidateSize(), 200);
+    });
+
+    function closeMapModal() {
+      mapModal.classList.remove("open");
+    }
+
+    closeMapBtn.addEventListener("click", closeMapModal);
+    cancelMapBtn.addEventListener("click", closeMapModal);
+
+    gpsBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        mapStatus.textContent = "Tu navegador no soporta GPS. Arrastra el pin manualmente.";
+        return;
+      }
+      mapStatus.textContent = "Buscando tu señal GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setMapPoint(pos.coords.latitude, pos.coords.longitude, 17),
+        () => { mapStatus.textContent = "No se pudo obtener el GPS. Revisa los permisos o arrastra el pin."; },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    async function searchAddressOnMap() {
+      const q = mapSearchInput.value.trim();
+      if (!q) return;
+      mapStatus.textContent = "Buscando en el mapa...";
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=pe&limit=1&q=${encodeURIComponent(q)}`;
+        const resp = await fetch(url);
+        const results = await resp.json();
+        if (results.length > 0) {
+          setMapPoint(parseFloat(results[0].lat), parseFloat(results[0].lon), 16);
+        } else {
+          mapStatus.textContent = "No encontré ese lugar. Prueba poniendo solo el distrito y mueve el pin.";
+        }
+      } catch (err) {
+        mapStatus.textContent = "Error al buscar. Mueve el pin manualmente.";
+      }
+    }
+
+    mapSearchBtn.addEventListener("click", searchAddressOnMap);
+    mapSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchAddressOnMap();
+      }
+    });
+
+    confirmMapBtn.addEventListener("click", () => {
+      const dir = detectedAddress.value.trim();
+      const ref = addressRef.value.trim();
+      if (!dir) {
+        mapStatus.textContent = "Primero toca el mapa o usa el GPS para marcar tu ubicación.";
+        return;
+      }
+      const mapsLink = `https://maps.google.com/?q=${selectedLat.toFixed(6)},${selectedLng.toFixed(6)}`;
+      const mensajeUbicacion = ref
+        ? `Mi dirección de entrega es: ${dir} (Ref: ${ref}) | Mapa: ${mapsLink}`
+        : `Mi dirección de entrega es: ${dir} | Mapa: ${mapsLink}`;
+
+      closeMapModal();
+      addressRef.value = "";
+      sendChatMessage(mensajeUbicacion);
     });
   </script>
 </body>
