@@ -509,13 +509,13 @@
     let sessionReady = false;
     let isSending = false;
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
-    }
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&" + "amp;")
+    .replace(/</g, "&" + "lt;")
+    .replace(/>/g, "&" + "gt;")
+    .replace(/"/g, "&" + "quot;");
+}
 
     function formatMarkdownSafe(text) {
       const escaped = escapeHtml(text);
