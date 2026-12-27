@@ -86,6 +86,38 @@
       font-size: 0.8rem;
       font-style: italic;
     }
+    .inline-map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #3b82f6;
+      background: rgba(37, 99, 235, 0.18);
+      color: #bfdbfe;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inline-map-btn:hover {
+      background: #2563eb;
+      color: #fff;
+    }
+    .inline-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .inline-wa-btn:hover { background: #15803d; }
     .input-area {
       display: flex;
       gap: 8px;
@@ -116,16 +148,6 @@
       font-size: 0.92rem;
     }
     button:disabled { background: #475569; cursor: not-allowed; }
-    .map-trigger-btn {
-      padding: 11px 13px;
-      background: #334155;
-      border: 1px solid #475569;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .map-trigger-btn:hover { background: #475569; }
 
     /* Modal de Mapa */
     .modal-overlay {
@@ -250,8 +272,7 @@
       <div class="msg bot">Hola, ¡qué gusto me da tenerte aquí! Si necesitas orientación o revisar algún pedido, escríbeme cuando gustes.</div>
     </div>
     <form class="input-area" id="chatForm">
-      <button type="button" class="map-trigger-btn" id="openMapBtn" title="Elegir ubicación en el mapa">📍</button>
-      <input type="text" id="userInput" placeholder="Escribe tu consulta..." autocomplete="off" required />
+      <input type="text" id="userInput" placeholder="Escribe tu mensaje..." autocomplete="off" required />
       <button type="submit" id="sendBtn">Enviar</button>
     </form>
   </div>
@@ -297,6 +318,7 @@
     const APP_NAME = "mi_agente_vendedor";
     const USER_ID = "web_" + Math.random().toString(36).slice(2, 8);
     const SESSION_ID = "s_" + Date.now();
+    const WHATSAPP_TIENDA = "51999999999"; // <-- CAMBIA LOS 9 DIGITOS POR TU NUMERO REAL
 
     const messagesDiv = document.getElementById("messages");
     const chatForm = document.getElementById("chatForm");
@@ -331,11 +353,44 @@
       return html.replace(/(<br>)+$/g, "");
     }
 
+    function shouldOfferMapButton(botText) {
+      const asksLocation = /direcci[oó]n|ubicaci[oó]n|distrito|d[oó]nde.*(envi|entreg)/i.test(botText);
+      const isOrderConfirmed = /#ORD-|registrado con [eé]xito/i.test(botText);
+      return asksLocation && !isOrderConfirmed;
+    }
+
     function addMessage(text, type) {
       const div = document.createElement("div");
       div.className = "msg " + type;
       if (type === "bot") {
         div.innerHTML = formatMarkdownSafe(text);
+
+        if (shouldOfferMapButton(text)) {
+          const btnWrap = document.createElement("div");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "inline-map-btn";
+          btn.textContent = "📍 Elegir ubicación en el mapa";
+          btn.addEventListener("click", openMapModal);
+          btnWrap.appendChild(btn);
+          div.appendChild(btnWrap);
+        }
+
+        const orderMatch = text.match(/#?(ORD-\d{4}-\d{4,6})/i);
+        const isConfirmed = orderMatch && /registrado|resumen de tu compra/i.test(text);
+        if (isConfirmed) {
+          const orden = orderMatch[1].toUpperCase();
+          const waText = `Hola, acabo de registrar mi pedido #${orden} y envío mi comprobante de pago.`;
+          const waWrap = document.createElement("div");
+          const waLink = document.createElement("a");
+          waLink.className = "inline-wa-btn";
+          waLink.href = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(waText)}`;
+          waLink.target = "_blank";
+          waLink.rel = "noopener noreferrer";
+          waLink.textContent = "📲 Enviar comprobante por WhatsApp";
+          waWrap.appendChild(waLink);
+          div.appendChild(waWrap);
+        }
       } else {
         div.textContent = text;
       }
@@ -365,7 +420,7 @@
       sessionReady = true;
     }
 
-async function sendChatMessage(text) {
+    async function sendChatMessage(text) {
       if (!text || isSending) return;
       isSending = true;
       addMessage(text, "user");
@@ -426,7 +481,6 @@ async function sendChatMessage(text) {
 
     // === LÓGICA DEL SELECTOR DE MAPA ===
     const mapModal = document.getElementById("mapModal");
-    const openMapBtn = document.getElementById("openMapBtn");
     const closeMapBtn = document.getElementById("closeMapBtn");
     const cancelMapBtn = document.getElementById("cancelMapBtn");
     const confirmMapBtn = document.getElementById("confirmMapBtn");
@@ -439,7 +493,7 @@ async function sendChatMessage(text) {
 
     let map = null;
     let marker = null;
-    let selectedLat = -12.0464; // Lima centro por defecto
+    let selectedLat = -12.0464;
     let selectedLng = -77.0428;
 
     function buildCleanAddress(data) {
@@ -497,11 +551,11 @@ async function sendChatMessage(text) {
       });
     }
 
-    openMapBtn.addEventListener("click", () => {
+    function openMapModal() {
       mapModal.classList.add("open");
       initMapIfNeeded();
       setTimeout(() => map.invalidateSize(), 200);
-    });
+    }
 
     function closeMapModal() {
       mapModal.classList.remove("open");
