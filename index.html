@@ -365,7 +365,7 @@
       sessionReady = true;
     }
 
-    async function sendChatMessage(text) {
+async function sendChatMessage(text) {
       if (!text || isSending) return;
       isSending = true;
       addMessage(text, "user");
@@ -377,36 +377,41 @@
       try {
         if (!sessionReady) await initSession();
 
-        const resp = await fetchWithRetry(`${API_BASE}/run`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            appName: APP_NAME,
-            userId: USER_ID,
-            sessionId: SESSION_ID,
-            newMessage: { role: "user", parts: [{ text }] }
-          })
-        });
+        let textos = [];
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const resp = await fetchWithRetry(`${API_BASE}/run`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              appName: APP_NAME,
+              userId: USER_ID,
+              sessionId: SESSION_ID,
+              newMessage: { role: "user", parts: [{ text }] }
+            })
+          });
 
-        const events = await resp.json();
-        loading.remove();
-
-        const textos = [];
-        for (const ev of events) {
-          const parts = ev?.content?.parts || [];
-          for (const p of parts) {
-            if (p.text) textos.push(p.text);
+          const events = await resp.json();
+          textos = [];
+          for (const ev of events) {
+            const parts = ev?.content?.parts || [];
+            for (const p of parts) {
+              if (p.text && p.text.trim()) textos.push(p.text.trim());
+            }
           }
+          if (textos.length > 0) break;
+          await new Promise(r => setTimeout(r, 1200));
         }
+
+        loading.remove();
 
         if (textos.length > 0) {
           addMessage(textos.join("\n\n"), "bot");
         } else {
-          addMessage("Recibí tu mensaje, pero no hubo texto de respuesta.", "system");
+          addMessage("Disculpa, tuve un pequeño corte al leer tu último mensaje. ¿Me lo podrías repetir por favor?", "bot");
         }
       } catch (err) {
         loading.remove();
-        addMessage(`Error de conexión: ${err.message}`, "system");
+        addMessage("Parece que hubo un problema de conexión. Por favor, intenta enviar tu mensaje de nuevo.", "system");
       } finally {
         isSending = false;
         sendBtn.disabled = false;
